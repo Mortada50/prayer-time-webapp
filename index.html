@@ -106,11 +106,11 @@
                     <!-- INPUT -->
                     <div class="input-group mb-3">
                       
-                        <input type="text" class="form-control" placeholder="ابحث على مدينتك..." style="direction: rtl;" >
+                        <input id="inputlable" type="text" class="form-control" placeholder="ابحث على مدينتك... تعز-اليمن" style="direction: rtl;" >
                     </div>
                     <!--// INPUT //-->
-                    <button class="btn btn-primary" style="border:solid 5px rgb(83, 104, 5);">! جد مكاني</button>
-                    <button class="btn btn-primary" style="border:solid 5px rgb(83, 104, 5);"> ! بحث</button>
+                    <button onclick="getPrayerTimebyPostion()" class="btn btn-primary" style="border:solid 5px rgb(83, 104, 5);">! جد مكاني</button>
+                    <button onclick=" getCityandCountry()" class="btn btn-primary" style="border:solid 5px rgb(83, 104, 5);"> ! بحث</button>
                 </div>
             </div>
             <!--// HEADER //-->
@@ -129,12 +129,12 @@
                         <!--// THE ASSUMPTION //-->
                         <!-- TIME REMAINING -->
                         <div>
-                            <h1 style="color: white;">
+                            <h1 style="color: white;" id="countdown">
                                 04 <span style="font-size: 60px;">:</span> 30<span style="font-size: 60px;">:</span>10
                             </h1>
                         </div>
                         <div>
-                            <h6 style="color: wheat;" class="pb-2">
+                            <h6 style="color: wheat;" class="pb-2" id="nextprayer">
                                 الوقت المتبقي لاذان المغرب
                             </h6>
                         </div>
@@ -193,99 +193,186 @@
             </div>
             <!--// BODY //-->
         </div>
+        
  </body>
- <script>
-    function paryertime(city, country){
-        let currentDate = new Date()
-        let currentDateFormat = currentDate.getDay()+"-"+(currentDate.getMonth()+1)+"-"+currentDate.getFullYear()
+   <script>
         
-        let url ="https://api.aladhan.com/v1/timingsByCity/"+currentDateFormat+"?"+"city="+city+"&country="+country
         
-        axios.get(url)
-        .then((Response) => {
+        
+        function paryertime(city, country){
+            let currentDate = new Date()
+            let currentDateFormat = currentDate.getDay()+"-"+(currentDate.getMonth()+1)+"-"+currentDate.getFullYear()
             
-            const prayerTime = Response.data.data
-            document.getElementById("prayerTime").innerHTML = ""
-            let content = `
-                <li class="onprayer">
-                    <time>${prayerTime.timings.Isha} PM</time>
-                    <img class="icon " src="isha.PNG" style="height:27px !important; width: 30px !important; margin: auto; " alt="" srcset="">
-                    <div class="temp">العشاء </div>
-                </li>
-                <li class="onprayer">
-                    <time>${prayerTime.timings.Maghrib} PM</time>
-                    <img class="icon " src="mighrep.PNG" style="height:35px !important; width: 35px !important; margin: auto; " alt="" srcset="">
-                    <div class="temp">المغرب</div>
-                </li>
-                <li class="onprayer">
-                    <time>${prayerTime.timings.Asr} PM</time>
-                    <img class="icon " src="asr.PNG" style="height:35px !important; width: 35px !important; margin: auto; " alt="" srcset="">
-                    <div class="temp">العصر</div>
-                </li>
-                <li class="onprayer">
-                    <time>${prayerTime.timings.Dhuhr} PM</time>
-                    <img class="icon " src="duher.PNG" style="height:35px !important; width: 35px !important; margin: auto; " alt="" srcset="">
-                    <div class="temp">الضهر</div>
-                </li>
-                <li class="onprayer">
-                    <time>${prayerTime.timings.Sunrise} AM</time>
-                    <img class="icon " src="shroq.PNG" style="height:35px !important; width: 35px !important; margin: auto; " alt="" srcset="">
-                    <div class="temp">الشروق</div>
-                </li>
-                <li class="onprayer">
-                    <time>${prayerTime.timings.Fajr} AM</time>
-                    <img class="icon " src="fjer.PNG" style="height:27px !important; width: 30px !important; margin: auto; " alt="" srcset="">
-                    <div class="temp">الفجر</div>
-                </li> 
-            `
-            document.getElementById("prayerTime").innerHTML = content
+            let url ="https://api.aladhan.com/v1/timingsByCity/"+currentDateFormat+"?"+"city="+city+"&country="+country
             
-            // get date and weekday
-            document.getElementById("date").innerHTML = ""
-            let datecontent = prayerTime.date.hijri.weekday.ar+" "+prayerTime.date.hijri.month.number+" "
-            +prayerTime.date.hijri.month.ar+" "+prayerTime.date.hijri.year+" هجرية الموافق "+prayerTime.date.gregorian.date
-            
-            let date =`
-              <h5 style="direction: rtl ; padding-right: 10px; padding-top:10px;" id="date"> ${datecontent}  </h5>
-
-            `
-            document.getElementById("date").innerHTML = date
-            // * get date and weekday
-            //determain the city
-            document.getElementById("city").innerHTML= ""
-            document.getElementById("city").innerHTML= `
-                <h5 style="direction: rtl ; padding-right: 10px; padding-top:10px; color: rgb(46, 46, 161);" id="city">مواقيت الصلاة والاذان في ${city}</h5>
-
-            `
-            // * determain the city
-            // determain the time
-                const timeStamp = new Date((prayerTime.date.timestamp)*1000)
+            axios.get(url)
+            .then((Response) => {
                 
-                const currentTime = {
-                    hour:"numeric",
-                    minute:"2-digit",
-                    
-                    timezone:prayerTime.meta.timezone
-                }
-                
-                document.getElementById("time").innerHTML=""
-                document.getElementById("time").innerHTML=`
-                     <h3 style="color: #585858;" >${new Intl.DateTimeFormat("en-EG",currentTime).format(timeStamp)}</h3>
+                const prayerTime = Response.data.data
+                document.getElementById("prayerTime").innerHTML = ""
+                let content = `
+                    <li class="onprayer">
+                        <time>${prayerTime.timings.Isha} PM</time>
+                        <img class="icon " src="isha.PNG" style="height:27px !important; width: 30px !important; margin: auto; " alt="" srcset="">
+                        <div class="temp">العشاء </div>
+                    </li>
+                    <li class="onprayer">
+                        <time>${prayerTime.timings.Maghrib} PM</time>
+                        <img class="icon " src="mighrep.PNG" style="height:35px !important; width: 35px !important; margin: auto; " alt="" srcset="">
+                        <div class="temp">المغرب</div>
+                    </li>
+                    <li class="onprayer">
+                        <time>${prayerTime.timings.Asr} PM</time>
+                        <img class="icon " src="asr.PNG" style="height:35px !important; width: 35px !important; margin: auto; " alt="" srcset="">
+                        <div class="temp">العصر</div>
+                    </li>
+                    <li class="onprayer">
+                        <time>${prayerTime.timings.Dhuhr} PM</time>
+                        <img class="icon " src="duher.PNG" style="height:35px !important; width: 35px !important; margin: auto; " alt="" srcset="">
+                        <div class="temp">الضهر</div>
+                    </li>
+                    <li class="onprayer">
+                        <time>${prayerTime.timings.Sunrise} AM</time>
+                        <img class="icon " src="shroq.PNG" style="height:35px !important; width: 35px !important; margin: auto; " alt="" srcset="">
+                        <div class="temp">الشروق</div>
+                    </li>
+                    <li class="onprayer">
+                        <time>${prayerTime.timings.Fajr} AM</time>
+                        <img class="icon " src="fjer.PNG" style="height:27px !important; width: 30px !important; margin: auto; " alt="" srcset="">
+                        <div class="temp">الفجر</div>
+                    </li> 
                 `
-            // * determain the time
-            // determain the city
-            document.getElementById("timeInCity").innerHTML=""
-            document.getElementById("timeInCity").innerHTML=`
-                <h6>الوقت في ${city} الان</h6>
-            `
+                document.getElementById("prayerTime").innerHTML = content
+                
+                // get date and weekday
+                document.getElementById("date").innerHTML = ""
+                let datecontent = prayerTime.date.hijri.weekday.ar+" "+prayerTime.date.hijri.month.number+" "
+                +prayerTime.date.hijri.month.ar+" "+prayerTime.date.hijri.year+" هجرية الموافق "+prayerTime.date.gregorian.date
+                
+                let date =`
+                <h5 style="direction: rtl ; padding-right: 10px; padding-top:10px;" id="date"> ${datecontent}  </h5>
 
-            // * determain the city
-           
-        })
-    }
-   
-    paryertime("تعز","اليمن")
+                `
+                document.getElementById("date").innerHTML = date
+                // * get date and weekday
+                //determain the city
+                document.getElementById("city").innerHTML= ""
+                document.getElementById("city").innerHTML= `
+                    <h5 style="direction: rtl ; padding-right: 10px; padding-top:10px; color: rgb(46, 46, 161);" id="city">مواقيت الصلاة والاذان في ${city}</h5>
+
+                `
+                // * determain the city
+                // determain the time
+                    const timeStamp = new Date((prayerTime.date.timestamp)*1000)
+                    
+                    const currentTime = {
+                        hour:"numeric",
+                        minute:"2-digit",
+                        
+                        timezone:prayerTime.meta.timezone
+                    }
+                    
+                    document.getElementById("time").innerHTML=""
+                    document.getElementById("time").innerHTML=`
+                        <h3 style="color: #585858;" >${new Intl.DateTimeFormat("en-EG",currentTime).format(timeStamp)}</h3>
+                    `
+                // * determain the time
+                // determain the city
+                document.getElementById("timeInCity").innerHTML=""
+                document.getElementById("timeInCity").innerHTML=`
+                    <h6>الوقت في ${city} الان</h6>
+                `
+
+                // * determain the city
+                //    function for countdown to prayer time
+                    let prayerTimeObj = {
+                        Fajr: prayerTime.timings.Fajr,
+                        Sunrise: prayerTime.timings.Sunrise,
+                        Dhuhr: prayerTime.timings.Dhuhr,
+                        Asr: prayerTime.timings.Asr,
+                        Maghrib: prayerTime.timings.Maghrib,
+                        Isha: prayerTime.timings.Isha
+                        
+                    }
+                    startCountdown(prayerTimeObj)
+                // *   function for countdown to prayer time
+            })
+        }
     
- </script>
+       function getCityandCountry(){
+            let input = document.getElementById("inputlable").value
+            let parts = input.split(/[-\/]+/) 
+            if(parts.length < 2){
+                alert("الرجاء إدخال المدية والدولة معا، مثل : تعز-اليمن")
+            }else{
+                let city = parts[0].trim()
+                let country = parts[1].trim()
+                document.getElementById("inputlable").innerHTML = ""
+                paryertime(city, country)
+            }
+
+       }
+       function getPrayerTimebyPostion(){
+            if(navigator.geolocation){
+                navigator.geolocation.getCurrentPosition(async(position) => {
+                    let lat = position.coords.latitude
+                    let lon = position.coords.longitude
+                    alert("سوف يتم اضافة هذه الميزة قريبا...")
+                    
+                })
+            }
+       }
+    
+       //    function for countdown to prayer time
+       function startCountdown(prayerTimeObj){
+            setInterval(() => {
+                let upcoming = getNextPrayer(prayerTimeObj)
+                let now = new Date()
+                let diff = upcoming.time - now
+                if(diff <= 0){
+                    document.getElementById(nextprayer).innerText = "حان الان وقت الصلاة"+ upcoming.name
+                    document.getElementById("countdown").innerText = "00:00:00"
+                    return
+                }
+                let hours = Math.floor(diff/1000/60/60)
+                let minutes = Math.floor((diff/1000/60)%60)
+                let seconds = Math.floor((diff/1000)%60)
+                document.getElementById("nextprayer").innerText = `
+                يتبقى على صلاة ${upcoming.name}
+                `
+                document.getElementById("countdown").innerText = `
+                ${hours.toString().padStart(2,"0")}:
+                ${minutes.toString().padStart(2,"0")}:
+                ${seconds.toString().padStart(2,"0")}:
+                `
+                
+
+
+
+            },1000)
+        }
+        function getNextPrayer(prayerTimeObj){
+            let now = new Date()
+            let today = now.toISOString().split("T")[0]
+            let upcoming = null
+            for(let [name, time] of Object.entries(prayerTimeObj) ){
+                let prayerDate = new Date(`${today}T${time}:00`)
+                if(prayerDate > now){
+                    upcoming = {name, time: prayerDate}
+                    break
+                }
+            }
+            if(!upcoming){
+                let tomorrow = new Date(now)
+                tomorrow.setDate(now.getDate()+ 1)
+                let tomorrowDate = tomorrow.toISOString().split("T")[0]
+                upcoming = {name: "Fajr",time:new Date(`${tomorrowDate}T${prayerTimeObj.Fajr}:00`)}
+            }
+            return upcoming
+        }
+       // *   function for countdown to prayer time
+       paryertime("مكة","السعودية")
+
+    </script>
 
 </html>
