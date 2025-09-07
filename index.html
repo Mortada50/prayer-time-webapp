@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <title>Prayer Time</title>
    
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -60,42 +60,7 @@
         <nav class="navbar navbar-dark bg-dark fixed-top ">
             <div class="container-fluid">
                 <a class="navbar-brand" href="#">EN</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasDarkNavbar" aria-controls="offcanvasDarkNavbar" aria-label="Toggle navigation">
-                <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="offcanvas offcanvas-end text-bg-dark" tabindex="-1" id="offcanvasDarkNavbar" aria-labelledby="offcanvasDarkNavbarLabel">
-                <div class="offcanvas-header">
-                    <h5 class="offcanvas-title" id="offcanvasDarkNavbarLabel">Dark offcanvas</h5>
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Close"></button>
-                </div>
-                <div class="offcanvas-body">
-                    <ul class="navbar-nav justify-content-end flex-grow-1 pe-3">
-                    <li class="nav-item">
-                        <a class="nav-link active" aria-current="page" href="#">Home</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="#">Link</a>
-                    </li>
-                    <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                        Dropdown
-                        </a>
-                        <ul class="dropdown-menu dropdown-menu-dark">
-                        <li><a class="dropdown-item" href="#">Action</a></li>
-                        <li><a class="dropdown-item" href="#">Another action</a></li>
-                        <li>
-                            <hr class="dropdown-divider">
-                        </li>
-                        <li><a class="dropdown-item" href="#">Something else here</a></li>
-                        </ul>
-                    </li>
-                    </ul>
-                    <form class="d-flex mt-3" role="search">
-                    <input class="form-control me-2" type="search" placeholder="Search" aria-label="Search"/>
-                    <button class="btn btn-success" type="submit">Search</button>
-                    </form>
-                </div>
-                </div>
+               
             </div>
         </nav>
         <div class="container"  style="margin-top: 100px; ">
@@ -110,7 +75,7 @@
                     </div>
                     <!--// INPUT //-->
                     <button onclick="getPrayerTimebyPostion()" class="btn btn-primary" style="border:solid 5px rgb(83, 104, 5);">! جد مكاني</button>
-                    <button onclick=" getCityandCountry()" class="btn btn-primary" style="border:solid 5px rgb(83, 104, 5);"> ! بحث</button>
+                    <button onclick="getCityandCountry()" class="btn btn-primary" style="border:solid 5px rgb(83, 104, 5);"> ! بحث</button>
                 </div>
             </div>
             <!--// HEADER //-->
@@ -124,13 +89,13 @@
                    <div class="bg-dark" >
                         <!-- THE ASSUMPTION -->
                         <div>
-                            <h3 style="color: wheat;">المغرب</h3>
+                            <h3 style="color: wheat;" id="prayerName">المغرب</h3>
                         </div>
                         <!--// THE ASSUMPTION //-->
                         <!-- TIME REMAINING -->
                         <div>
                             <h1 style="color: white;" id="countdown">
-                                04 <span style="font-size: 60px;">:</span> 30<span style="font-size: 60px;">:</span>10
+                                04 <span style="font-size: 60px;">:</span>30<span style="font-size: 60px;">:</span>00
                             </h1>
                         </div>
                         <div>
@@ -143,7 +108,7 @@
                    <!-- CURRENT TIME -->
                     <div>
                         <div id="time">
-                            <h3 style="color: #585858;" >PM 04:40:30</h3>
+                            <h3 style="color: #585858;" >04:40:30 PM</h3>
                         </div>
                         <div id="timeInCity">
                             <h6>الوقت في صنعاء الان</h6>
@@ -197,7 +162,7 @@
  </body>
    <script>
         
-        
+        let countdownInterval;
         
         function paryertime(city, country){
             let currentDate = new Date()
@@ -272,10 +237,7 @@
                         timezone:prayerTime.meta.timezone
                     }
                     
-                    document.getElementById("time").innerHTML=""
-                    document.getElementById("time").innerHTML=`
-                        <h3 style="color: #585858;" >${new Intl.DateTimeFormat("en-EG",currentTime).format(timeStamp)}</h3>
-                    `
+                   
                 // * determain the time
                 // determain the city
                 document.getElementById("timeInCity").innerHTML=""
@@ -297,6 +259,9 @@
                     startCountdown(prayerTimeObj)
                 // *   function for countdown to prayer time
             })
+            .catch((error) => {
+                alert("error")
+            })
         }
     
        function getCityandCountry(){
@@ -307,8 +272,9 @@
             }else{
                 let city = parts[0].trim()
                 let country = parts[1].trim()
-                document.getElementById("inputlable").innerHTML = ""
+                
                 paryertime(city, country)
+                
             }
 
        }
@@ -325,28 +291,74 @@
     
        //    function for countdown to prayer time
        function startCountdown(prayerTimeObj){
-            setInterval(() => {
+            if(countdownInterval){
+                clearInterval(countdownInterval)
+            }
+            
+            countdownInterval = setInterval(() => {
                 let upcoming = getNextPrayer(prayerTimeObj)
                 let now = new Date()
                 let diff = upcoming.time - now
                 if(diff <= 0){
-                    document.getElementById(nextprayer).innerText = "حان الان وقت الصلاة"+ upcoming.name
-                    document.getElementById("countdown").innerText = "00:00:00"
+                    document.getElementById("nextprayer").innerText = "حان الان وقت صلاة"+ upcoming.name
+                      document.getElementById("countdown").innerHTML = ""
+                    document.getElementById("countdown").innerHTML = `
+                        00 <span style="font-size: 60px;">:</span> 00<span style="font-size: 60px;">:</span>00
+
+                    `
                     return
+                }
+                
+                let convert = upcoming.name
+                let convertName
+                switch(convert){
+                    case "Fajr": convertName = "الفجر"
+                    break
+                    case "Sunrise": convertName = "الشروق"
+                    break
+                    case "Dhuhr": convertName = "الضهر"
+                    break
+                    case "Asr": convertName = "العصر"
+                    break
+                    case "Maghrib": convertName = "المغرب"
+                    break
+                    case "Isha": convertName = "العشاء"
+                    break
+
                 }
                 let hours = Math.floor(diff/1000/60/60)
                 let minutes = Math.floor((diff/1000/60)%60)
+                
                 let seconds = Math.floor((diff/1000)%60)
+                document.getElementById("prayerName").innerText = convertName
                 document.getElementById("nextprayer").innerText = `
-                يتبقى على صلاة ${upcoming.name}
-                `
-                document.getElementById("countdown").innerText = `
-                ${hours.toString().padStart(2,"0")}:
-                ${minutes.toString().padStart(2,"0")}:
-                ${seconds.toString().padStart(2,"0")}:
+                يتبقى على صلاة ${convertName}
                 `
                 
-
+                document.getElementById("countdown").innerHTML = `
+                    ${hours.toString().padStart(2,"0")}
+                     <span style="font-size: 60px;">:</span>
+                      ${minutes.toString().padStart(2,"0")}
+                      <span style="font-size: 60px;">:</span>
+                      ${seconds.toString().padStart(2,"0")}
+                `
+                
+                // display the time
+                let hour = now.getHours()
+                let minute1 = now.getMinutes().toString().padStart(2,"0")
+                let second = now.getSeconds().toString().padStart(2,"0")
+                let period = hour >= 12 ? "PM" : "AM"
+                hour = hour % 12
+                hour = hour ? hour : 12
+                hour = hour.toString().padStart(2,"0")
+                let currentTime1 = `
+                    ${hour}:${minute1}:${second} ${period}
+                ` 
+                 document.getElementById("time").innerHTML=""
+                    document.getElementById("time").innerHTML=`
+                        <h3 style="color: #585858;" >${currentTime1}</h3>
+                    `
+                // * display the time
 
 
             },1000)
@@ -371,7 +383,10 @@
             return upcoming
         }
        // *   function for countdown to prayer time
-       paryertime("مكة","السعودية")
+      
+        
+         paryertime("تعز","اليمن")
+         
 
     </script>
 
